@@ -1,10 +1,8 @@
-package com.example.market_hub.payment;
+package com.example.market_hub.payment.entity;
 
 public enum PaymentStatus {
-    INITIATED,
     PENDING,
     SUCCEEDED,
     FAILED,
-    CANCELED,
     REFUNDED
 }
