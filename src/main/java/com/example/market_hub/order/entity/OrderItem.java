@@ -1,16 +1,18 @@
 package com.example.market_hub.order.entity;
 
-import com.example.market_hub.product.entity.Product;
+import com.example.market_hub.catalog.entity.ProductVariant;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 
 @Getter
 @Setter
 @Entity
+@Builder
 @Table(name = "order_items")
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderItem {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,15 +21,6 @@ public class OrderItem {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
-    @Column(name = "total_amount", nullable = false)
-    private BigDecimal totalAmount;
-
-    @Column(name = "subtotal_amount", nullable = false)
-    private BigDecimal subtotalAmount;
-
-    @Column(name = "discount_amount", nullable = false)
-    private BigDecimal  discountAmount;
-
     @Column(name = "price_at_purchase", nullable = false)
     private BigDecimal priceAtPurchase;
 
@@ -35,8 +28,8 @@ public class OrderItem {
     private Long quantity;
 
     @ManyToOne
-    @JoinColumn(name = "product_id")
-    private Product product;
+    @JoinColumn(name = "product_variant_id")
+    private ProductVariant productVariant;
 
     @ManyToOne
     @JoinColumn(name = "order_id")

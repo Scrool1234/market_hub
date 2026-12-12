@@ -2,10 +2,7 @@ package com.example.market_hub.order.entity;
 
 import com.example.market_hub.user.entity.User;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -18,6 +15,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
+@Builder
 @Table(name = "orders")
 @NoArgsConstructor
 @AllArgsConstructor
@@ -29,15 +27,9 @@ public class Order {
     @Column(name = "total_amount", nullable = false)
     private BigDecimal totalAmount;
 
-    @Column(name = "subtotal_amount", nullable = false)
-    private BigDecimal subtotalAmount;
-
-    @Column(name = "discount_amount", nullable = false)
-    private BigDecimal discountAmount;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private OrderStatus orderStatus;
+    private OrderStatus status;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
@@ -47,14 +39,10 @@ public class Order {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToOne
-    @JoinColumn(name = "order_address_id", nullable = false)
-    private OrderAddress orderAddress;
-
     @OneToMany(
-            fetch = FetchType.LAZY,
             mappedBy = "order",
-            cascade = CascadeType.ALL
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.PERSIST
     )
     List<OrderItem> orderItems = new ArrayList<>();
 
