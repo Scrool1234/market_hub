@@ -1,10 +1,11 @@
 package com.example.market_hub.cart.controller;
 
 import com.example.market_hub.cart.service.CartService;
-import com.example.market_hub.cart.dto.AddCartItemRequest;
-import com.example.market_hub.cart.dto.CartResponse;
-import com.example.market_hub.cart.dto.MergeGuestCartRequest;
-import com.example.market_hub.cart.dto.UpdateCartItemRequest;
+import com.example.market_hub.cart.dto.cartItem.AddCartItemRequest;
+import com.example.market_hub.cart.dto.cart.CartResponse;
+import com.example.market_hub.cart.dto.cart.MergeGuestCartRequest;
+import com.example.market_hub.cart.dto.cartItem.UpdateCartItemRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +35,7 @@ public class CartController {
     }
 
     @PostMapping("/merge")
-    public ResponseEntity<CartResponse> merge(@RequestBody MergeGuestCartRequest mergeGuestCartRequest) {
+    public ResponseEntity<CartResponse> merge(@Valid @RequestBody MergeGuestCartRequest mergeGuestCartRequest) {
         return ResponseEntity.ok(cartService.merge(mergeGuestCartRequest));
     }
 

@@ -1,11 +1,11 @@
 package com.example.market_hub.cart.service;
 
 import com.example.market_hub.auth.AuthService;
-import com.example.market_hub.cart.dto.AddCartItemRequest;
-import com.example.market_hub.cart.dto.MergeGuestCartRequest;
-import com.example.market_hub.cart.dto.UpdateCartItemRequest;
+import com.example.market_hub.cart.dto.cartItem.AddCartItemRequest;
+import com.example.market_hub.cart.dto.cart.MergeGuestCartRequest;
+import com.example.market_hub.cart.dto.cartItem.UpdateCartItemRequest;
 import com.example.market_hub.cart.entity.Cart;
-import com.example.market_hub.cart.dto.CartResponse;
+import com.example.market_hub.cart.dto.cart.CartResponse;
 import com.example.market_hub.cart.entity.CartItem;
 import com.example.market_hub.cart.mapper.CartMapper;
 import com.example.market_hub.cart.repository.CartItemRepository;
@@ -14,10 +14,13 @@ import com.example.market_hub.catalog.entity.ProductVariant;
 import com.example.market_hub.catalog.repository.ProductVariantRepository;
 import com.example.market_hub.user.entity.User;
 import com.example.market_hub.core.exception.ResourceNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -35,6 +38,7 @@ public class CartService {
     private final ProductVariantRepository productVariantRepository;
 
     public CartResponse addCartItem(AddCartItemRequest addCartItemRequest) {
+
         Cart cart = getOrCreateCart();
 
         ProductVariant productVariant = productVariantRepository.findById(addCartItemRequest.productVariantId())
@@ -65,6 +69,7 @@ public class CartService {
 
     public CartResponse updateCartItem(UpdateCartItemRequest updateCartItemRequest,
                                        Long itemId) {
+
         Cart cart = getCurrentUserCart();
 
         CartItem cartItem = cartItemRepository
@@ -82,17 +87,27 @@ public class CartService {
 
     public void deleteCartItem(Long itemId) {
         Cart cart = getCurrentUserCart();
-        cartItemRepository.deleteByCartIdAndCartItemId(cart.getId(), itemId);
+        cartItemRepository.deleteByCart_IdAndId(cart.getId(), itemId);
         log.info("CartItem deleted from cart with id {} successfully", cart.getId());
     }
 
+    @Transactional
     public CartResponse merge(MergeGuestCartRequest mergeGuestCartRequest) {
+
         Cart cart = getOrCreateCart();
 
-        Map<Long, Long> guestItems  = mergeGuestCartRequest.mergeGuestCartItems().stream()
+        if(mergeGuestCartRequest.mergeGuestCartItems().isEmpty()) {
+            return cartMapper.toCartResponse(
+                    cartRepository.findById(cart.getId())
+                            .orElseThrow()
+            );
+        }
+
+        Map<Long, Long> guestItems = mergeGuestCartRequest.mergeGuestCartItems().stream()
                         .collect(Collectors.toMap(
                                 MergeGuestCartRequest.MergeGuestCartItemDTO::productVariantId,
-                                MergeGuestCartRequest.MergeGuestCartItemDTO::quantity
+                                MergeGuestCartRequest.MergeGuestCartItemDTO::quantity,
+                                Long::sum
                         ));
 
         Map<Long, ProductVariant> productsVariantsById  = productVariantRepository.findAllById(guestItems.keySet()).stream()
@@ -105,35 +120,38 @@ public class CartService {
             throw new ResourceNotFoundException("Some products were not found");
         }
 
-        Map<Long, CartItem> cartItemsByProductId = cartItemRepository.findAllByCartId(cart.getId()).stream()
-                .collect(Collectors.toMap(
-                        cartItem -> cartItem.getProductVariant().getId(),
-                        Function.identity()
-                ));
+        Map<Long, CartItem> existing = cartItemRepository.findAllByCartId(cart.getId()).stream()
+                .collect(Collectors.toMap(cartItem -> cartItem.getProductVariant().getId(), Function.identity()));
+
+        List<CartItem> toSave = new ArrayList<>(guestItems.size());
 
         guestItems.forEach((productId, quantity) -> {
-
-            if(cartItemsByProductId.containsKey(productId)) {
-                CartItem cartItem = cartItemsByProductId.get(productId);
-                cartItem.setQuantity(
-                        cartItem.getQuantity() + quantity
-                );
+            CartItem exist = existing.get(productId);
+            if(exist != null) {
+                exist.setQuantity(Math.addExact(exist.getQuantity(), quantity));
+                toSave.add(exist);
             } else {
-
                 CartItem cartItem = CartItem.builder()
-                        .productVariant(productsVariantsById.get(productId))
-                        .cart(cart)
-                        .quantity(quantity)
-                        .build();
+                                .cart(cart)
+                                .productVariant(productsVariantsById.get(productId))
+                                .quantity(quantity)
+                                .build();
 
-                cartItemsByProductId.put(productId, cartItem);
+                cart.getCartItems().add(cartItem);
+                toSave.add(cartItem);
             }
-
         });
 
-        cartItemRepository.saveAll(cartItemsByProductId.values());
+        cartItemRepository.saveAll(toSave);
         log.info("Guest and authentication user carts merged successfully");
-        return cartMapper.toCartResponse(cart);
+        return cartMapper.toCartResponse(
+                cartRepository.findWithItemsById(cart.getId())
+                        .orElseThrow()
+        );
+    }
+
+    public CartResponse get() {
+        return cartMapper.toCartResponse(getCurrentUserCart());
     }
 
     public void clear() {
@@ -142,21 +160,16 @@ public class CartService {
         log.info("Cart with id {} cleared successfully", cart.getId());
     }
 
-    public CartResponse get() {
-        return cartMapper.toCartResponse(getCurrentUserCart());
-    }
-
     public Cart getCurrentUserCart() {
-        User user = authService.getCurrentUser().user();
-        Cart cart = cartRepository.findByUserId(user.getId())
+        User user = authService.getCurrentUser();
+        return cartRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("Cart for user with id %d not found", user.getId())
                 ));
-        return cart;
     }
 
     private Cart getOrCreateCart() {
-        User user = authService.getCurrentUser().user();
+        User user = authService.getCurrentUser();
         return cartRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
                     Cart cart = Cart.builder()
