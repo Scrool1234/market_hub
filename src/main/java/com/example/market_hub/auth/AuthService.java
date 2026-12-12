@@ -2,14 +2,14 @@ package com.example.market_hub.auth;
 
 import com.example.market_hub.auth.dto.CredentialsDTO;
 import com.example.market_hub.auth.dto.RefreshTokenDTO;
-import com.example.market_hub.exception.ResourceNotFoundException;
-import com.example.market_hub.user.dto.CreateUserDTO;
-import com.example.market_hub.user.dto.UserDTO;
+import com.example.market_hub.core.exception.ResourceNotFoundException;
+import com.example.market_hub.user.dto.CreateUserRequest;
+import com.example.market_hub.user.dto.UserResponse;
 import com.example.market_hub.user.entity.Role;
 import com.example.market_hub.user.entity.RoleName;
 import com.example.market_hub.user.entity.User;
-import com.example.market_hub.exception.DuplicateResourceException;
-import com.example.market_hub.user.UserMapper;
+import com.example.market_hub.core.exception.DuplicateResourceException;
+import com.example.market_hub.user.mapper.UserMapper;
 import com.example.market_hub.user.repository.RoleRepository;
 import com.example.market_hub.user.repository.UserRepository;
 import com.example.market_hub.auth.dto.AuthDTO;
@@ -24,8 +24,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -37,9 +35,9 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserDTO register(CreateUserDTO createUserDTO) {
+    public UserResponse register(CreateUserRequest createUserRequest) {
 
-        if(userRepository.existsByEmail(createUserDTO.email())) {
+        if(userRepository.existsByEmail(createUserRequest.email())) {
             throw new DuplicateResourceException("User with this email already exists");
         }
 
@@ -47,17 +45,17 @@ public class AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Role USER not found"));
 
         User user = User.builder()
-                .firstName(createUserDTO.firstName())
-                .lastName(createUserDTO.lastName())
-                .email(createUserDTO.email())
-                .password(passwordEncoder.encode(createUserDTO.password()))
-                .phone(createUserDTO.phone())
+                .firstName(createUserRequest.firstName())
+                .lastName(createUserRequest.lastName())
+                .email(createUserRequest.email())
+                .password(passwordEncoder.encode(createUserRequest.password()))
+                .phone(createUserRequest.phone())
                 .role(role)
                 .build();
 
         User savedUser = userRepository.save(user);
         log.info("User with id {} saved successfully", savedUser.getId());
-        return userMapper.toUserDTO(savedUser);
+        return userMapper.toUserResponse(savedUser);
     }
 
     public AuthDTO login(CredentialsDTO credentialsDTO) {
@@ -74,7 +72,11 @@ public class AuthService {
         return jwtService.refreshToken(refreshTokenDTO.refreshToken());
     }
 
-    public SecurityUserDetails getCurrentUser() {
+    public User getCurrentUser() {
+        return getCurrentUserDetails().user();
+    }
+
+    private SecurityUserDetails getCurrentUserDetails() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if(authentication == null || !authentication.isAuthenticated()) {
             throw new AuthenticationCredentialsNotFoundException("User is not authenticated");

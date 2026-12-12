@@ -10,12 +10,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-@Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
@@ -29,7 +27,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = getTokenFromRequest(request);
 
-        if(token != null) {
+        if(token != null && jwtService.validateJwtToken(token)) {
             setUserInSecurityContext(token);
         }
         filterChain.doFilter(request, response);
@@ -41,7 +39,7 @@ public class JwtFilter extends OncePerRequestFilter {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 userDetails,
                 null,
-                null
+                userDetails.getAuthorities()
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
