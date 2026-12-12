@@ -58,17 +58,16 @@ public class User {
     private List<Order> orders = new ArrayList<>();
 
     @OneToOne(
+            mappedBy = "user",
             cascade = CascadeType.ALL
     )
     @JoinColumn(name = "cart_id")
-    @Builder.Default
     private Cart cart;
 
     @OneToOne(
             cascade = CascadeType.ALL
     )
     @JoinColumn(name = "address_id")
-    @Builder.Default
     private Address address;
 
 

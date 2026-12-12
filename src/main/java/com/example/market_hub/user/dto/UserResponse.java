@@ -4,7 +4,8 @@ import com.example.market_hub.user.entity.Role;
 import lombok.Builder;
 
 @Builder
-public record UserDTO(
+public record UserResponse(
+        Long id,
         String firstName,
         String lastName,
         String email,
