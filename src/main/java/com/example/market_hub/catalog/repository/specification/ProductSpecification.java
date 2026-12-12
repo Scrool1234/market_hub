@@ -22,6 +22,10 @@ public class ProductSpecification {
         };
     }
 
+    public static Specification<Product> name(String name) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.like(criteriaBuilder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+    }
+
     public static Specification<Product> minPrice(BigDecimal minPrice) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.greaterThan(root.get("price"), minPrice);
     }

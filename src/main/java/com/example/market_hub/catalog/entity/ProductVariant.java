@@ -1,9 +1,7 @@
-package com.example.market_hub.product.entity;
+package com.example.market_hub.catalog.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -12,7 +10,7 @@ import java.math.BigDecimal;
 @Table(
         name = "product_variants",
         uniqueConstraints = @UniqueConstraint(
-                columnNames = {"product_id"}
+                columnNames = {"product_id", "color", "size"}
         )
 )
 @NoArgsConstructor
@@ -27,9 +25,6 @@ public class ProductVariant {
 
     @Column(name = "color", nullable = false)
     private String color;
-
-    @Column(name = "price", nullable = false)
-    private BigDecimal price;
 
     @ManyToOne
     @JoinColumn(name = "product_id")

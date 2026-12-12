@@ -20,6 +20,7 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<PageResponse<ProductResponse>> getAll(@RequestParam(required = false) Long categoryId,
                                                                 @RequestParam(required = false) String color,
+                                                                @RequestParam(required = false) String name,
                                                                 @RequestParam(required = false) BigDecimal minPrice,
                                                                 @RequestParam(required = false) BigDecimal maxPrice,
                                                                 Pageable pageable) {
@@ -27,6 +28,7 @@ public class ProductController {
         return ResponseEntity.ok(productService.getAll(
                 categoryId,
                 color,
+                name,
                 minPrice,
                 maxPrice,
                 pageable

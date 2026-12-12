@@ -1,6 +1,6 @@
 package com.example.market_hub.catalog.dto.category;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 public record UpdateCategoryRequest(
 

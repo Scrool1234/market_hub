@@ -12,6 +12,7 @@ import com.example.market_hub.catalog.entity.Category;
 import com.example.market_hub.catalog.entity.Product;
 import com.example.market_hub.core.dto.PageResponse;
 import com.example.market_hub.core.exception.ResourceNotFoundException;
+import jakarta.persistence.EntityExistsException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,12 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(CreateProductRequest createProductRequest) {
+
+        if(productRepository.existsByName(createProductRequest.name())) {
+            throw new EntityExistsException(
+                    String.format("Product with name %s already exists", createProductRequest.name())
+            );
+        }
 
         Category category = categoryRepository.findById(createProductRequest.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -72,6 +79,11 @@ public class ProductService {
                 ));
 
         if(updateProductRequest.name() != null) {
+            if(productRepository.existsByNameAndIdNot(updateProductRequest.name(), productId)) {
+                throw new EntityExistsException(
+                        String.format("Product with name %s already exists", updateProductRequest.name())
+                );
+            }
             product.setName(updateProductRequest.name());
         }
 
@@ -108,6 +120,7 @@ public class ProductService {
 
     public PageResponse<ProductResponse> getAll(Long categoryId,
                                                 String color,
+                                                String name,
                                                 BigDecimal minPrice,
                                                 BigDecimal maxPrice,
                                                 Pageable pageable) {
@@ -116,6 +129,7 @@ public class ProductService {
 
         if(categoryId != null) productSpecification = productSpecification.and(ProductSpecification.categoryId(categoryId));
         if(color != null) productSpecification = productSpecification.and(ProductSpecification.color(color));
+        if(name != null) productSpecification = productSpecification.and(ProductSpecification.name(name));
         if(minPrice != null) productSpecification = productSpecification.and(ProductSpecification.minPrice(minPrice));
         if(maxPrice != null) productSpecification = productSpecification.and(ProductSpecification.maxPrice(maxPrice));
 
