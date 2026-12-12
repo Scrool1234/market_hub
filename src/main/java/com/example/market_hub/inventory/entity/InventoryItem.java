@@ -1,7 +1,11 @@
-package com.example.market_hub.product.entity;
+package com.example.market_hub.inventory.entity;
 
+import com.example.market_hub.catalog.entity.ProductVariant;
+import com.example.market_hub.warehouse.entity.Warehouse;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -9,7 +13,10 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Builder
-@Table(name = "inventory_items")
+@Table(name = "inventory_items",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {"product_variant_id", "warehouse_id"}
+))
 @NoArgsConstructor
 @AllArgsConstructor
 public class InventoryItem {
@@ -23,18 +30,19 @@ public class InventoryItem {
     @Column(name = "reserved_quantity", nullable = false)
     private Long reservedQuantity;
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    @JoinColumn(name = "product_variant")
+    @JoinColumn(name = "product_variant_id")
     private ProductVariant productVariant;
 
     @ManyToOne
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
-
 }
