@@ -6,5 +6,6 @@ import lombok.Builder;
 public record ErrorDTO(
         Integer status,
         String error,
-        String message) {
+        String message
+) {
 }
