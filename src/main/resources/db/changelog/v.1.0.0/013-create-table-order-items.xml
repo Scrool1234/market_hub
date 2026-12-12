@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="create table order_items" author="krivcov">
+        <createTable tableName="order_items">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="product_name" type="varchar">
+
+                <constraints nullable="false"/>
+            </column>
+            <column name="price_at_purchase" type="decimal(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_variant_id" type="bigint"/>
+            <column name="order_id" type="bigint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="order_items" baseColumnNames="product_variant_id" constraintName="fk_order_items_product_variants" referencedTableName="product_variants"
+                                 referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="order_items" baseColumnNames="order_id" constraintName="fk_order_items_orders" referencedTableName="orders"
+                                 referencedColumnNames="id"/>
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="create table payments" author="krivcov">
+        <createTable tableName="payments">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="provider_payment_id" type="bigint">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="total_amount" type="decimal(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="varchar">
+                <constraints nullable="false"/>
+            </column>
+            <column name="idempotence_key" type="varchar">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="bigint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="payments" baseColumnNames="order_id" constraintName="fk_payments_orders" referencedTableName="orders"
+                                 referencedColumnNames="id"/>
+
+    </changeSet>
+
+</databaseChangeLog>

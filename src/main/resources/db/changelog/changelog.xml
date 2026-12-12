@@ -6,9 +6,18 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <include file="classpath:db/changelog/v.1.0.0/001-create-table-roles.xml"/>
-    <include file="classpath:db/changelog/v.1.0.0/002-create-table-users.xml"/>
-    <include file="classpath:db/changelog/v.1.0.0/003-create-table-products.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/002-create-table-addresses.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/003-create-table-users.xml"/>
     <include file="classpath:db/changelog/v.1.0.0/004-create-table-categories.xml"/>
-    <include file="classpath:db/changelog/v.1.0.0/005-create-table-orders.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/005-create-table-products.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/006-create-table-product-variants.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/007-create-table-carts.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/008-create-table-cart-items.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/009-create-table-warehouses.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/010-create-table-inventory-items.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/011-create-table-inventory-reservations.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/012-create-table-orders.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/013-create-table-order-items.xml"/>
+    <include file="classpath:db/changelog/v.1.0.0/014-create-table-payments.xml"/>
 
 </databaseChangeLog>

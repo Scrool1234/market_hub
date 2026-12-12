@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="create table cart items" author="krivcov">
+        <createTable tableName="cart_items">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="quantity" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cart_id" type="bigint"/>
+            <column name="product_variant_id" type="bigint"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="cart_items" baseColumnNames="cart_id" constraintName="fk_cart_items_carts" referencedTableName="carts"
+                                 referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="cart_items" baseColumnNames="product_variant_id" constraintName="fk_cart_items_product_variants" referencedTableName="product_variants"
+                                 referencedColumnNames="id"/>
+
+        <addUniqueConstraint tableName="cart_items"
+                             columnNames="cart_id,product_variant_id"
+                             constraintName="uq_cart_items_cart_id_product_variant_id"/>
+
+    </changeSet>
+
+</databaseChangeLog>
